@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 5 — Adăpost</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3a2e25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 780px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 20px;
+      }
+
+      .filtre {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+      }
+
+      .butoane-specie {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn-specie {
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1px solid #5c3a21;
+        background-color: #ffffff;
+        color: #5c3a21;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      .btn-specie:active {
+        transform: scale(0.97);
+      }
+
+      .btn-specie.activ {
+        background-color: #5c3a21;
+        color: #ffffff;
+      }
+
+      .cautare {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #5c4f44;
+      }
+
+      #cauta {
+        padding: 7px 12px;
+        border: 1px solid #d8cfc4;
+        border-radius: 8px;
+        font-size: 14px;
+        background-color: #ffffff;
+        color: #3a2e25;
+        outline: none;
+        width: 200px;
+      }
+
+      #cauta:focus {
+        border-color: #5c3a21;
+      }
+
+      .bifa-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: #3a2e25;
+        cursor: pointer;
+        margin-bottom: 14px;
+        user-select: none;
+      }
+
+      #rezultate {
+        margin: 0 0 18px;
+        color: #5c4f44;
+        font-size: 14px;
+      }
+
+      #lista-animale {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 6px 18px rgba(92, 58, 33, 0.07);
+      }
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 14px;
+      }
+
+      .avatar.caine {
+        background-color: #2e6db4;
+      }
+
+      .avatar.pisica {
+        background-color: #b5382a;
+      }
+
+      .avatar.iepure {
+        background-color: #2d864c;
+      }
+
+      .card h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        color: #2e241d;
+      }
+
+      .detalii {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #7a6f66;
+      }
+
+      .insigna {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .insigna.disponibil {
+        background-color: #ddf3e6;
+        color: #1f7a44;
+      }
+
+      .insigna.adoptat {
+        background-color: #ebe8e4;
+        color: #7c756f;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 5 — Caută un prieten</h1>
+
+      <div class="filtre">
+        <div class="butoane-specie">
+          <button class="btn-specie activ" type="button" data-specie="toate">
+            Toate
+          </button>
+          <button class="btn-specie" type="button" data-specie="caine">
+            Câini
+          </button>
+          <button class="btn-specie" type="button" data-specie="pisica">
+            Pisici
+          </button>
+          <button class="btn-specie" type="button" data-specie="iepure">
+            Iepuri
+          </button>
+        </div>
+
+        <label class="cautare" for="cauta">
+          Nume:
+          <input id="cauta" type="search" placeholder="caută după nume" />
+        </label>
+      </div>
+
+      <label class="bifa-wrap">
+        <input id="doar-disponibile" type="checkbox" />
+        doar disponibile
+      </label>
+
+      <p id="rezultate"></p>
+      <div id="lista-animale"></div>
+    </div>
+
+    <script>
+      const animale = [
+        { id: 1, nume: "Rex", specie: "caine", varsta: 3, adoptat: false },
+        { id: 2, nume: "Mia", specie: "pisica", varsta: 1, adoptat: false },
+        { id: 3, nume: "Bobiță", specie: "caine", varsta: 7, adoptat: true },
+        { id: 4, nume: "Luna", specie: "pisica", varsta: 4, adoptat: false },
+        { id: 5, nume: "Fulg", specie: "iepure", varsta: 2, adoptat: false },
+        { id: 6, nume: "Max", specie: "caine", varsta: 5, adoptat: false },
+        { id: 7, nume: "Tigrică", specie: "pisica", varsta: 9, adoptat: true },
+      ];
+
+      const numeSpecie = {
+        caine: "Câine",
+        pisica: "Pisică",
+        iepure: "Iepure",
+      };
+
+      const listaAnimale = document.querySelector("#lista-animale");
+      const rezultate = document.querySelector("#rezultate");
+      const butoaneSpecie = document.querySelectorAll(".btn-specie");
+      const campCautare = document.querySelector("#cauta");
+      const bifa = document.querySelector("#doar-disponibile");
+
+      let specieAleasa = "toate";
+
+      function creeazaCard(animal) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const avatar = document.createElement("div");
+        avatar.className = `avatar ${animal.specie}`;
+        avatar.textContent = animal.nume[0];
+
+        const titlu = document.createElement("h2");
+        titlu.textContent = animal.nume;
+
+        const detalii = document.createElement("p");
+        detalii.className = "detalii";
+        const etichetaVarsta = animal.varsta === 1 ? "an" : "ani";
+        detalii.textContent = `${numeSpecie[animal.specie]} · ${animal.varsta} ${etichetaVarsta}`;
+
+        const insigna = document.createElement("span");
+        insigna.className = `insigna ${animal.adoptat ? "adoptat" : "disponibil"}`;
+        insigna.textContent = animal.adoptat ? "Adoptat" : "Disponibil";
+
+        card.append(avatar, titlu, detalii, insigna);
+        return card;
+      }
+
+      function aplicaFiltrele() {
+        const textCautat = campCautare.value.trim().toLowerCase();
+
+        const filtrate = animale.filter((animal) => {
+          const potrivesteSpecia =
+            specieAleasa === "toate" || animal.specie === specieAleasa;
+          const potrivesteNumele = animal.nume
+            .toLowerCase()
+            .includes(textCautat);
+          const potrivesteStatusul = !bifa.checked || !animal.adoptat;
+
+          return potrivesteSpecia && potrivesteNumele && potrivesteStatusul;
+        });
+
+        listaAnimale.innerHTML = "";
+        filtrate.forEach((animal) => {
+          listaAnimale.appendChild(creeazaCard(animal));
+        });
+
+        const eticheta = filtrate.length === 1 ? "rezultat" : "rezultate";
+        rezultate.textContent = `${filtrate.length} ${eticheta}`;
+      }
+
+      butoaneSpecie.forEach((buton) => {
+        buton.addEventListener("click", () => {
+          specieAleasa = buton.dataset.specie;
+          butoaneSpecie.forEach((b) => b.classList.remove("activ"));
+          buton.classList.add("activ");
+          aplicaFiltrele();
+        });
+      });
+
+      campCautare.addEventListener("input", aplicaFiltrele);
+      bifa.addEventListener("change", aplicaFiltrele);
+
+      aplicaFiltrele();
+    </script>
+  </body>
+</html>

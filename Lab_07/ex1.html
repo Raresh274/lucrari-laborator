@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 1 — Profil</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f5eee1;
+        color: #624833;
+        margin: 0;
+        padding: 32px;
+      }
+
+      h1 {
+        color: #7c4c29;
+        margin-bottom: 24px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        max-width: 420px;
+        padding: 28px;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(92, 58, 33, 0.08);
+      }
+
+      .avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background-color: #653d20;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 20px;
+        margin-bottom: 16px;
+      }
+
+      h2 {
+        margin: 0 0 6px;
+      }
+
+      .subtitlu {
+        margin: 0 0 18px;
+        color: #6b5a4d;
+      }
+
+      .actiuni {
+        display: flex;
+        gap: 10px;
+      }
+
+      button {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid #5c3a21;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.1s ease,
+          background-color 0.2s ease,
+          opacity 0.2s ease;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      #btn-detalii {
+        background-color: #5c3a21;
+        color: #ffffff;
+      }
+
+      #btn-apreciaza {
+        background-color: #ffffff;
+        color: #5c3a21;
+      }
+
+      #btn-apreciaza.apreciat {
+        background-color: #ecae30;
+        border-color: #e3a833;
+        color: #482e1b;
+      }
+
+      #detalii {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #e8dccb;
+        line-height: 1.7;
+      }
+
+      .ascuns {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Exercițiul 1 — Profil interactiv</h1>
+
+    <div class="card">
+      <div class="avatar">AP</div>
+      <h2>Ana Popescu</h2>
+      <p class="subtitlu">Studentă, anul I, Informatică aplicată</p>
+
+      <div class="actiuni">
+        <button id="btn-detalii" type="button" aria-expanded="false">
+          Arată detalii
+        </button>
+        <button id="btn-apreciaza" type="button">
+          ♥ Apreciază (<span id="aprecieri">0</span>)
+        </button>
+      </div>
+
+      <section id="detalii" class="ascuns">
+        <p>E-mail: ana.popescu@student.ro</p>
+        <p>Proiect: site pentru o agenție de turism</p>
+        <p>Tehnologii: HTML, CSS, JavaScript</p>
+      </section>
+    </div>
+
+    <script>
+      const btnDetalii = document.querySelector("#btn-detalii");
+      const detalii = document.querySelector("#detalii");
+      const btnApreciaza = document.querySelector("#btn-apreciaza");
+      const aprecieri = document.querySelector("#aprecieri");
+
+      btnDetalii.addEventListener("click", () => {
+        const ascuns = detalii.classList.toggle("ascuns");
+        btnDetalii.textContent = ascuns ? "Arată detalii" : "Ascunde detaliile";
+        btnDetalii.setAttribute("aria-expanded", String(!ascuns));
+      });
+
+      let nrAprecieri = Number(aprecieri.textContent);
+
+      btnApreciaza.addEventListener("click", () => {
+        nrAprecieri += 1;
+        aprecieri.textContent = nrAprecieri;
+        btnApreciaza.classList.add("apreciat");
+      });
+    </script>
+  </body>
+</html>

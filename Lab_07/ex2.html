@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 2 — Listă</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f3ede4;
+        color: #574334;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 520px;
+      }
+
+      h1 {
+        color: #633c21;
+        margin: 0 0 24px;
+        line-height: 1.2;
+      }
+
+      .controale {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      input {
+        flex: 1;
+        padding: 10px 14px;
+        border: 1px solid #cbc0b1;
+        border-radius: 8px;
+        font-size: 15px;
+        background-color: #ffffff;
+        color: #433428;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: #6d4326;
+      }
+
+      button {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: 1px solid #704527;
+        background-color: #704527;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          transform 0.1s ease,
+          opacity 0.2s ease;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      #rezumat {
+        margin: 0 0 16px;
+        color: #5c4f44;
+        font-size: 14px;
+      }
+
+      #lista {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      #lista li {
+        background-color: #ffffff;
+        padding: 14px 16px;
+        border-radius: 8px;
+        cursor: pointer;
+        user-select: none;
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease;
+      }
+
+      #lista li:hover {
+        background-color: #fcfaf7;
+      }
+
+      #lista li.cumparat {
+        background-color: #e6dfd5;
+        color: #918981;
+        text-decoration: line-through;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 2 — Lista de cumpărături</h1>
+
+      <div class="controale">
+        <input id="camp" type="text" placeholder="de exemplu: lapte" />
+        <button id="btn-adauga" type="button">Adaugă</button>
+        <button id="btn-goleste" type="button">Golește lista</button>
+      </div>
+
+      <p id="rezumat">Lista este goală.</p>
+
+      <ul id="lista"></ul>
+    </div>
+
+    <script>
+      const camp = document.querySelector("#camp");
+      const btnAdauga = document.querySelector("#btn-adauga");
+      const btnGoleste = document.querySelector("#btn-goleste");
+      const lista = document.querySelector("#lista");
+      const rezumat = document.querySelector("#rezumat");
+
+      function actualizeazaRezumat() {
+        const produse = lista.querySelectorAll("li");
+        const total = produse.length;
+
+        if (total === 0) {
+          rezumat.textContent = "Lista este goală.";
+          return;
+        }
+
+        const cumparate = lista.querySelectorAll("li.cumparat").length;
+        const etichetaTotal = total === 1 ? "produs" : "produse";
+        const etichetaCumparate = cumparate === 1 ? "cumpărat" : "cumpărate";
+        rezumat.textContent = `${total} ${etichetaTotal}, ${cumparate} ${etichetaCumparate}`;
+      }
+
+      function adaugaProdus() {
+        const text = camp.value.trim();
+        if (!text) return;
+
+        const li = document.createElement("li");
+        li.textContent = text;
+        li.addEventListener("click", () => {
+          li.classList.toggle("cumparat");
+          actualizeazaRezumat();
+        });
+
+        lista.appendChild(li);
+        camp.value = "";
+        camp.focus();
+        actualizeazaRezumat();
+      }
+
+      btnAdauga.addEventListener("click", adaugaProdus);
+
+      camp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          adaugaProdus();
+        }
+      });
+
+      btnGoleste.addEventListener("click", () => {
+        lista.innerHTML = "";
+        actualizeazaRezumat();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 4 — Adăpost</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3a2e25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 780px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 12px;
+      }
+
+      #total {
+        margin: 0 0 24px;
+        color: #5c4f44;
+        font-size: 15px;
+      }
+
+      #lista-animale {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 6px 18px rgba(92, 58, 33, 0.07);
+      }
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 14px;
+      }
+
+      .avatar.caine {
+        background-color: #3276c5;
+      }
+
+      .avatar.pisica {
+        background-color: #d13220;
+      }
+
+      .avatar.iepure {
+        background-color: #389f5c;
+      }
+
+      .card h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        color: #3a2e25;
+      }
+
+      .detalii {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #817265;
+      }
+
+      .insigna {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .insigna.disponibil {
+        background-color: #d2ecdd;
+        color: #1b9a4d;
+      }
+
+      .insigna.adoptat {
+        background-color: #ebe8e4;
+        color: #7c756f;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 4 — Animalele din adăpost</h1>
+      <p id="total"></p>
+      <div id="lista-animale"></div>
+    </div>
+
+    <script>
+      const animale = [
+        { id: 1, nume: "Rex", specie: "caine", varsta: 3, adoptat: false },
+        { id: 2, nume: "Mia", specie: "pisica", varsta: 1, adoptat: false },
+        { id: 3, nume: "Bobiță", specie: "caine", varsta: 7, adoptat: true },
+        { id: 4, nume: "Luna", specie: "pisica", varsta: 4, adoptat: false },
+        { id: 5, nume: "Fulg", specie: "iepure", varsta: 2, adoptat: false },
+        { id: 6, nume: "Max", specie: "caine", varsta: 5, adoptat: false },
+        { id: 7, nume: "Tigrică", specie: "pisica", varsta: 9, adoptat: true },
+      ];
+
+      const numeSpecie = {
+        caine: "Câine",
+        pisica: "Pisică",
+        iepure: "Iepure",
+      };
+
+      const listaAnimale = document.querySelector("#lista-animale");
+      const total = document.querySelector("#total");
+
+      function creeazaCard(animal) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const avatar = document.createElement("div");
+        avatar.className = `avatar ${animal.specie}`;
+        avatar.textContent = animal.nume[0];
+
+        const titlu = document.createElement("h2");
+        titlu.textContent = animal.nume;
+
+        const detalii = document.createElement("p");
+        detalii.className = "detalii";
+        const etichetaVarsta = animal.varsta === 1 ? "an" : "ani";
+        detalii.textContent = `${numeSpecie[animal.specie]} · ${animal.varsta} ${etichetaVarsta}`;
+
+        const insigna = document.createElement("span");
+        insigna.className = `insigna ${animal.adoptat ? "adoptat" : "disponibil"}`;
+        insigna.textContent = animal.adoptat ? "Adoptat" : "Disponibil";
+
+        card.append(avatar, titlu, detalii, insigna);
+        return card;
+      }
+
+      animale.forEach((animal) => {
+        listaAnimale.appendChild(creeazaCard(animal));
+      });
+
+      const disponibile = animale.filter((a) => !a.adoptat).length;
+      total.textContent = `${animale.length} animale, dintre care ${disponibile} caută o familie.`;
+    </script>
+  </body>
+</html>

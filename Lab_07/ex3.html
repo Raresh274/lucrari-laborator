@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 3 — Galerie</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3a2e25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 560px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 20px;
+      }
+
+      #imagine-mare {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+        border-radius: 14px;
+        display: block;
+        box-shadow: 0 8px 24px rgba(92, 58, 33, 0.12);
+      }
+
+      #legenda {
+        margin: 12px 0 16px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #5c3a21;
+      }
+
+      .miniaturi {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+      }
+
+      .miniatura {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 8px;
+        cursor: pointer;
+        border: 3px solid transparent;
+        opacity: 0.8;
+        box-sizing: border-box;
+        transition:
+          transform 0.15s ease,
+          opacity 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .miniatura:hover {
+        opacity: 1;
+        transform: translateY(-2px);
+      }
+
+      .miniatura.activa {
+        border-color: #5c3a21;
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 3 — Galerie</h1>
+
+      <img
+        id="imagine-mare"
+        src="https://placehold.co/600x340/8c6747/ffffff?text=Cappuccino"
+        alt="Cappuccino"
+      />
+
+      <p id="legenda">Cappuccino</p>
+
+      <div class="miniaturi">
+        <img
+          class="miniatura activa"
+          src="https://placehold.co/600x340/8c6747/ffffff?text=Cappuccino"
+          alt="Cappuccino"
+        />
+        <img
+          class="miniatura"
+          src="https://placehold.co/600x340/78665a/ffffff?text=Espresso"
+          alt="Espresso"
+        />
+        <img
+          class="miniatura"
+          src="https://placehold.co/600x340/c99c58/ffffff?text=Latte+cu+caramel"
+          alt="Latte cu caramel"
+        />
+        <img
+          class="miniatura"
+          src="https://placehold.co/600x340/d4737e/ffffff?text=Macarons"
+          alt="Macarons"
+        />
+        <img
+          class="miniatura"
+          src="https://placehold.co/600x340/dbb079/ffffff?text=Croissant"
+          alt="Croissant"
+        />
+      </div>
+    </div>
+
+    <script>
+      const imagineMare = document.querySelector("#imagine-mare");
+      const legenda = document.querySelector("#legenda");
+      const miniaturi = document.querySelectorAll(".miniatura");
+
+      miniaturi.forEach((miniatura) => {
+        miniatura.addEventListener("click", () => {
+          imagineMare.src = miniatura.src;
+          imagineMare.alt = miniatura.alt;
+          legenda.textContent = miniatura.alt;
+
+          miniaturi.forEach((m) => m.classList.remove("activa"));
+          miniatura.classList.add("activa");
+        });
+      });
+    </script>
+  </body>
+</html>

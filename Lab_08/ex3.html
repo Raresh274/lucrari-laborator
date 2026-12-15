@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 3 — Temă și vizite</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3e3127;
+        margin: 0;
+        padding: 32px;
+        transition:
+          background-color 0.25s ease,
+          color 0.25s ease;
+      }
+
+      body.intunecata {
+        background-color: #26201a;
+        color: #ece5dc;
+      }
+
+      .container {
+        max-width: 560px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 18px;
+        transition: color 0.25s ease;
+      }
+
+      body.intunecata h1 {
+        color: #d49a3a;
+      }
+
+      p {
+        margin: 0 0 14px;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+
+      .actiuni {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      button {
+        padding: 10px 18px;
+        border-radius: 8px;
+        border: none;
+        background-color: #5c3a21;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.2s ease,
+          opacity 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      body.intunecata button {
+        background-color: #7a4c32;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 3 — Temă și vizite</h1>
+      <p>Această pagină își aduce aminte de dumneavoastră.</p>
+      <p id="text-vizite"></p>
+
+      <div class="actiuni">
+        <button id="btn-tema" type="button">Schimbă tema</button>
+        <button id="btn-reset" type="button">
+          Șterge tot ce știe pagina despre mine
+        </button>
+      </div>
+    </div>
+
+    <script>
+      const CHEIE_VIZITE = "vizite";
+      const CHEIE_TEMA = "tema";
+
+      function citeste(cheie, valoareImplicita) {
+        const valoare = localStorage.getItem(cheie);
+        return valoare !== null ? valoare : valoareImplicita;
+      }
+
+      function salveaza(cheie, valoare) {
+        localStorage.setItem(cheie, String(valoare));
+      }
+
+      const textVizite = document.querySelector("#text-vizite");
+      const btnTema = document.querySelector("#btn-tema");
+      const btnReset = document.querySelector("#btn-reset");
+
+      const vizite = Number(citeste(CHEIE_VIZITE, 0)) + 1;
+      salveaza(CHEIE_VIZITE, vizite);
+      textVizite.textContent = `Aceasta este vizita nr. ${vizite}.`;
+
+      let tema = citeste(CHEIE_TEMA, "luminoasa");
+      document.body.classList.toggle("intunecata", tema === "intunecata");
+
+      btnTema.addEventListener("click", () => {
+        const esteIntunecata = document.body.classList.toggle("intunecata");
+        tema = esteIntunecata ? "intunecata" : "luminoasa";
+        salveaza(CHEIE_TEMA, tema);
+      });
+
+      btnReset.addEventListener("click", () => {
+        localStorage.removeItem(CHEIE_VIZITE);
+        localStorage.removeItem(CHEIE_TEMA);
+        tema = "luminoasa";
+        document.body.classList.remove("intunecata");
+        textVizite.textContent =
+          "Datele au fost șterse. La următoarea deschidere va fi vizita nr. 1.";
+      });
+    </script>
+  </body>
+</html>

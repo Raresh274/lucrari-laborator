@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 4 — Coș de cumpărături</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #32281f;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 640px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 22px;
+      }
+
+      h2 {
+        color: #34281f;
+        margin: 28px 0 14px;
+        font-size: 20px;
+      }
+
+      #lista-produse {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 14px;
+      }
+
+      .produs {
+        background-color: #ffffff;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 4px 14px rgba(92, 58, 33, 0.07);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .produs h3 {
+        margin: 0;
+        font-size: 16px;
+        color: #382b22;
+      }
+
+      .pret {
+        margin: 0 0 8px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #7a4c32;
+      }
+
+      button {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          opacity 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      .btn-primar {
+        background-color: #5c3a21;
+        color: #ffffff;
+      }
+
+      .btn-scoate {
+        background-color: #c84b31;
+        color: #ffffff;
+        padding: 6px 12px;
+      }
+
+      #lista-cos {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-width: 520px;
+      }
+
+      .linie-cos {
+        background-color: #ffffff;
+        padding: 12px 16px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(92, 58, 33, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 14px;
+      }
+
+      .cos-gol {
+        color: #7a6f66;
+        font-size: 14px;
+        margin: 0 0 12px;
+      }
+
+      #total {
+        margin: 0 0 18px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #281f18;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 4 — Coș de cumpărături</h1>
+
+      <div id="lista-produse"></div>
+
+      <h2>Coșul tău</h2>
+      <ul id="lista-cos"></ul>
+      <p id="total"></p>
+      <button id="btn-goleste" class="btn-primar" type="button">
+        Golește coșul
+      </button>
+    </div>
+
+    <script>
+      const CHEIE = "cos-cumparaturi-ex4";
+
+      const produse = [
+        { id: 1, nume: "Espresso", pret: 9 },
+        { id: 2, nume: "Flat white", pret: 14 },
+        { id: 3, nume: "Latte cu caramel", pret: 16 },
+        { id: 4, nume: "Croissant", pret: 8 },
+        { id: 5, nume: "Cheesecake", pret: 18 },
+      ];
+
+      function citeste(cheie, valoareImplicita) {
+        try {
+          const text = localStorage.getItem(cheie);
+          return text ? JSON.parse(text) : valoareImplicita;
+        } catch {
+          return valoareImplicita;
+        }
+      }
+
+      function salveaza(cheie, valoare) {
+        localStorage.setItem(cheie, JSON.stringify(valoare));
+      }
+
+      const listaProduse = document.querySelector("#lista-produse");
+      const listaCos = document.querySelector("#lista-cos");
+      const totalEl = document.querySelector("#total");
+      const btnGoleste = document.querySelector("#btn-goleste");
+
+      let cos = citeste(CHEIE, []);
+
+      function afiseazaProduse() {
+        listaProduse.innerHTML = "";
+
+        produse.forEach((produs) => {
+          const card = document.createElement("article");
+          card.className = "produs";
+
+          const titlu = document.createElement("h3");
+          titlu.textContent = produs.nume;
+
+          const pret = document.createElement("p");
+          pret.className = "pret";
+          pret.textContent = `${produs.pret} lei`;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-primar";
+          btn.dataset.id = produs.id;
+          btn.textContent = "Adaugă în coș";
+
+          card.append(titlu, pret, btn);
+          listaProduse.appendChild(card);
+        });
+      }
+
+      function afiseazaCos() {
+        listaCos.innerHTML = "";
+        let sumaTotala = 0;
+
+        if (cos.length === 0) {
+          const mesaj = document.createElement("li");
+          mesaj.className = "cos-gol";
+          mesaj.textContent = "Coșul este gol.";
+          listaCos.appendChild(mesaj);
+          totalEl.textContent = "Total: 0 lei";
+          return;
+        }
+
+        cos.forEach((linie) => {
+          const produs = produse.find((p) => p.id === linie.id);
+          if (!produs) return;
+
+          const subtotal = produs.pret * linie.cantitate;
+          sumaTotala += subtotal;
+
+          const li = document.createElement("li");
+          li.className = "linie-cos";
+
+          const text = document.createElement("span");
+          text.textContent = `${produs.nume} × ${linie.cantitate} — ${subtotal} lei`;
+
+          const btnScoate = document.createElement("button");
+          btnScoate.type = "button";
+          btnScoate.className = "btn-scoate";
+          btnScoate.dataset.id = linie.id;
+          btnScoate.textContent = "Scoate";
+
+          li.append(text, btnScoate);
+          listaCos.appendChild(li);
+        });
+
+        totalEl.textContent = `Total: ${sumaTotala} lei`;
+      }
+
+      listaProduse.addEventListener("click", (e) => {
+        const buton = e.target.closest("button");
+        if (!buton) return;
+
+        const id = Number(buton.dataset.id);
+        const linie = cos.find((l) => l.id === id);
+
+        if (linie) {
+          linie.cantitate += 1;
+        } else {
+          cos.push({ id, cantitate: 1 });
+        }
+
+        salveaza(CHEIE, cos);
+        afiseazaCos();
+      });
+
+      listaCos.addEventListener("click", (e) => {
+        const buton = e.target.closest("button");
+        if (!buton) return;
+
+        const id = Number(buton.dataset.id);
+        cos = cos.filter((l) => l.id !== id);
+
+        salveaza(CHEIE, cos);
+        afiseazaCos();
+      });
+
+      btnGoleste.addEventListener("click", () => {
+        cos = [];
+        salveaza(CHEIE, cos);
+        afiseazaCos();
+      });
+
+      afiseazaProduse();
+      afiseazaCos();
+    </script>
+  </body>
+</html>

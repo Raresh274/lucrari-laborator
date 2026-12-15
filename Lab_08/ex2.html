@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 2 — Sarcini</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3f3126;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 560px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 20px;
+      }
+
+      .card-formular {
+        background-color: #ffffff;
+        padding: 24px;
+        border-radius: 14px;
+        box-shadow: 0 6px 20px rgba(92, 58, 33, 0.08);
+        margin-bottom: 18px;
+      }
+
+      .camp {
+        margin-bottom: 14px;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #3f3126;
+      }
+
+      input[type="text"],
+      select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #d8cfc4;
+        border-radius: 8px;
+        font-size: 15px;
+        background-color: #ffffff;
+        color: #3f3126;
+        outline: none;
+      }
+
+      select {
+        background-color: #efece8;
+      }
+
+      input[type="text"]:focus,
+      select:focus {
+        border-color: #644027;
+      }
+
+      button {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          opacity 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      .btn-primar {
+        background-color: #5c3a21;
+        color: #ffffff;
+      }
+
+      .btn-sterge {
+        background-color: #c84b31;
+        color: #ffffff;
+      }
+
+      #sumar {
+        margin: 0 0 14px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #3a2e25;
+      }
+
+      #lista-sarcini {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .sarcina {
+        background-color: #ffffff;
+        padding: 14px 16px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(92, 58, 33, 0.06);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .sarcina-info {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .sarcina-text {
+        font-size: 15px;
+      }
+
+      .sarcina.facuta .sarcina-text {
+        text-decoration: line-through;
+        color: #9b9188;
+      }
+
+      .eticheta {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .eticheta.mare {
+        background-color: #f9d6d5;
+        color: #b5382a;
+      }
+
+      .eticheta.medie {
+        background-color: #f8e8c8;
+        color: #9a6b16;
+      }
+
+      .eticheta.mica {
+        background-color: #ddf3e6;
+        color: #1f7a44;
+      }
+
+      .sarcina-actiuni {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 2 — Sarcini</h1>
+
+      <form id="formular" class="card-formular">
+        <div class="camp">
+          <label for="text-sarcina">Sarcină nouă</label>
+          <input id="text-sarcina" name="text" type="text" autocomplete="off" />
+        </div>
+
+        <div class="camp">
+          <label for="prioritate">Prioritate</label>
+          <select id="prioritate" name="prioritate">
+            <option value="mica">Mică</option>
+            <option value="medie">Medie</option>
+            <option value="mare">Mare</option>
+          </select>
+        </div>
+
+        <button class="btn-primar" type="submit">Adaugă</button>
+      </form>
+
+      <p id="sumar"></p>
+      <ul id="lista-sarcini"></ul>
+    </div>
+
+    <script>
+      const CHEIE = "lista-sarcini-ex2";
+      const etichetePrioritate = {
+        mica: "Mică",
+        medie: "Medie",
+        mare: "Mare",
+      };
+
+      function citeste(cheie, valoareImplicita) {
+        try {
+          const text = localStorage.getItem(cheie);
+          return text ? JSON.parse(text) : valoareImplicita;
+        } catch {
+          return valoareImplicita;
+        }
+      }
+
+      function salveaza(cheie, valoare) {
+        localStorage.setItem(cheie, JSON.stringify(valoare));
+      }
+
+      const formular = document.querySelector("#formular");
+      const campText = document.querySelector("#text-sarcina");
+      const campPrioritate = document.querySelector("#prioritate");
+      const lista = document.querySelector("#lista-sarcini");
+      const sumar = document.querySelector("#sumar");
+
+      let sarcini = citeste(CHEIE, []);
+
+      function afiseaza() {
+        lista.innerHTML = "";
+
+        sarcini.forEach((sarcina) => {
+          const li = document.createElement("li");
+          li.className = `sarcina${sarcina.facuta ? " facuta" : ""}`;
+
+          const info = document.createElement("div");
+          info.className = "sarcina-info";
+
+          const text = document.createElement("span");
+          text.className = "sarcina-text";
+          text.textContent = sarcina.text;
+
+          const eticheta = document.createElement("span");
+          eticheta.className = `eticheta ${sarcina.prioritate}`;
+          eticheta.textContent = etichetePrioritate[sarcina.prioritate];
+
+          info.append(text, eticheta);
+
+          const actiuni = document.createElement("div");
+          actiuni.className = "sarcina-actiuni";
+
+          const btnGata = document.createElement("button");
+          btnGata.type = "button";
+          btnGata.className = "btn-primar";
+          btnGata.dataset.id = sarcina.id;
+          btnGata.dataset.actiune = "gata";
+          btnGata.textContent = sarcina.facuta ? "Reia" : "Gata";
+
+          const btnSterge = document.createElement("button");
+          btnSterge.type = "button";
+          btnSterge.className = "btn-sterge";
+          btnSterge.dataset.id = sarcina.id;
+          btnSterge.dataset.actiune = "sterge";
+          btnSterge.textContent = "Șterge";
+
+          actiuni.append(btnGata, btnSterge);
+          li.append(info, actiuni);
+          lista.appendChild(li);
+        });
+
+        const facute = sarcini.filter((s) => s.facuta).length;
+        sumar.textContent = `${facute} din ${sarcini.length} sarcini făcute`;
+      }
+
+      formular.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        const text = campText.value.trim();
+        if (!text) return;
+
+        sarcini.push({
+          id: Date.now(),
+          text,
+          prioritate: campPrioritate.value,
+          facuta: false,
+        });
+
+        salveaza(CHEIE, sarcini);
+        afiseaza();
+        campText.value = "";
+        campText.focus();
+      });
+
+      lista.addEventListener("click", (e) => {
+        const buton = e.target.closest("button");
+        if (!buton) return;
+
+        const id = Number(buton.dataset.id);
+        const actiune = buton.dataset.actiune;
+
+        if (actiune === "gata") {
+          const sarcina = sarcini.find((s) => s.id === id);
+          if (sarcina) {
+            sarcina.facuta = !sarcina.facuta;
+          }
+        } else if (actiune === "sterge") {
+          sarcini = sarcini.filter((s) => s.id !== id);
+        }
+
+        salveaza(CHEIE, sarcini);
+        afiseaza();
+      });
+
+      afiseaza();
+    </script>
+  </body>
+</html>

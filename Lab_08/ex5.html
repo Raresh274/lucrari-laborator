@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 5 — Rezervare cabană</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3a2e25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 520px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 20px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        padding: 28px;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(92, 58, 33, 0.08);
+      }
+
+      .rand {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+
+      .camp {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #3a2e25;
+      }
+
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #d8cfc4;
+        border-radius: 8px;
+        font-size: 15px;
+        background-color: #ffffff;
+        color: #3a2e25;
+        outline: none;
+        transition:
+          border-color 0.2s ease,
+          background-color 0.2s ease;
+      }
+
+      input:focus {
+        border-color: #3a2e25;
+        box-shadow: 0 0 0 1px #3a2e25;
+      }
+
+      input.invalid {
+        border-color: #c84b31;
+        background-color: #fdf4f2;
+      }
+
+      input.invalid:focus {
+        border-color: #3a2e25;
+        box-shadow: 0 0 0 1px #3a2e25;
+      }
+
+      .eroare {
+        margin: 5px 0 0;
+        font-size: 13px;
+        color: #c84b31;
+        min-height: 18px;
+      }
+
+      #estimare {
+        margin: 4px 0 18px;
+        font-size: 16px;
+        font-weight: 700;
+        color: #2e241d;
+        min-height: 22px;
+      }
+
+      button[type="submit"] {
+        padding: 10px 22px;
+        border-radius: 8px;
+        border: 1px solid #5c3a21;
+        background-color: #5c3a21;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          opacity 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      button[type="submit"]:hover {
+        opacity: 0.9;
+      }
+
+      button[type="submit"]:active {
+        transform: scale(0.97);
+      }
+
+      #mesaj-confirmare {
+        margin: 16px 0 0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background-color: #ddf3e6;
+        color: #1f7a44;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .ascuns {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 5 — Rezervare cabană</h1>
+
+      <div class="card">
+        <form id="formular" novalidate>
+          <div class="camp">
+            <label for="nume">Nume</label>
+            <input id="nume" name="nume" type="text" autocomplete="name" />
+            <p id="eroare-nume" class="eroare"></p>
+          </div>
+
+          <div class="rand">
+            <div class="camp">
+              <label for="sosire">Sosire</label>
+              <input id="sosire" name="sosire" type="date" />
+              <p id="eroare-sosire" class="eroare"></p>
+            </div>
+
+            <div class="camp">
+              <label for="plecare">Plecare</label>
+              <input id="plecare" name="plecare" type="date" />
+              <p id="eroare-plecare" class="eroare"></p>
+            </div>
+          </div>
+
+          <div class="rand">
+            <div class="camp">
+              <label for="adulti">Adulți</label>
+              <input
+                id="adulti"
+                name="adulti"
+                type="number"
+                min="1"
+                max="6"
+                value="2"
+              />
+              <p id="eroare-adulti" class="eroare"></p>
+            </div>
+
+            <div class="camp">
+              <label for="copii">Copii</label>
+              <input
+                id="copii"
+                name="copii"
+                type="number"
+                min="0"
+                max="6"
+                value="0"
+              />
+              <p id="eroare-copii" class="eroare"></p>
+            </div>
+          </div>
+
+          <p id="estimare"></p>
+
+          <button type="submit">Rezervă</button>
+          <p id="mesaj-confirmare" class="ascuns"></p>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const CHEIE = "ultima-rezervare-ex5";
+      const PRET_NOAPTE = 280;
+      const MAX_PERSOANE = 6;
+
+      function citeste(cheie, valoareImplicita) {
+        try {
+          const text = localStorage.getItem(cheie);
+          return text ? JSON.parse(text) : valoareImplicita;
+        } catch {
+          return valoareImplicita;
+        }
+      }
+
+      function salveaza(cheie, valoare) {
+        localStorage.setItem(cheie, JSON.stringify(valoare));
+      }
+
+      function dataAzi() {
+        const azi = new Date();
+        const an = azi.getFullYear();
+        const luna = String(azi.getMonth() + 1).padStart(2, "0");
+        const zi = String(azi.getDate()).padStart(2, "0");
+        return `${an}-${luna}-${zi}`;
+      }
+
+      function calculeazaNopti(sosire, plecare) {
+        if (!sosire || !plecare) return 0;
+        const diff = new Date(plecare) - new Date(sosire);
+        return Math.round(diff / (1000 * 60 * 60 * 24));
+      }
+
+      const formular = document.querySelector("#formular");
+      const estimare = document.querySelector("#estimare");
+      const mesajConfirmare = document.querySelector("#mesaj-confirmare");
+      const atinse = new Set();
+
+      const reguli = {
+        nume: (camp) => {
+          if (camp.value.trim().length < 2) {
+            return "Scrie numele complet.";
+          }
+          return "";
+        },
+        sosire: (camp) => {
+          if (!camp.value) {
+            return "Alege data de sosire.";
+          }
+          if (camp.value < dataAzi()) {
+            return "Sosirea nu poate fi în trecut.";
+          }
+          return "";
+        },
+        plecare: (camp) => {
+          if (!camp.value) {
+            return "Alege data de plecare.";
+          }
+          const sosire = formular.elements.sosire.value;
+          if (sosire && camp.value <= sosire) {
+            return "Plecarea trebuie să fie după sosire.";
+          }
+          return "";
+        },
+        adulti: (camp) => {
+          const v = Number(camp.value);
+          if (
+            camp.value === "" ||
+            !Number.isInteger(v) ||
+            v < 1 ||
+            v > MAX_PERSOANE
+          ) {
+            return `Între 1 și ${MAX_PERSOANE} adulți.`;
+          }
+          return "";
+        },
+        copii: (camp) => {
+          const v = Number(camp.value);
+          if (camp.value === "" || !Number.isInteger(v) || v < 0) {
+            return "Numărul de copii nu poate fi negativ.";
+          }
+          const adulti = Number(formular.elements.adulti.value) || 0;
+          if (adulti + v > MAX_PERSOANE) {
+            return `Cabana are loc pentru cel mult ${MAX_PERSOANE} persoane.`;
+          }
+          return "";
+        },
+      };
+
+      function valideazaCamp(numeCamp) {
+        const camp = formular.elements[numeCamp];
+        const zonaEroare = document.querySelector(`#eroare-${numeCamp}`);
+        const mesaj = reguli[numeCamp](camp);
+
+        zonaEroare.textContent = mesaj;
+        camp.classList.toggle("invalid", mesaj !== "");
+        return mesaj === "";
+      }
+
+      function actualizeazaEstimare() {
+        const sosire = formular.elements.sosire.value;
+        const plecare = formular.elements.plecare.value;
+        const nopti = calculeazaNopti(sosire, plecare);
+
+        if (nopti > 0) {
+          const eticheta = nopti === 1 ? "noapte" : "nopți";
+          estimare.textContent = `${nopti} ${eticheta} × ${PRET_NOAPTE} lei = ${nopti * PRET_NOAPTE} lei`;
+        } else {
+          estimare.textContent = "";
+        }
+      }
+
+      Object.keys(reguli).forEach((numeCamp) => {
+        const camp = formular.elements[numeCamp];
+
+        camp.addEventListener("blur", () => {
+          atinse.add(numeCamp);
+          valideazaCamp(numeCamp);
+        });
+
+        camp.addEventListener("input", () => {
+          mesajConfirmare.classList.add("ascuns");
+
+          if (
+            atinse.has(numeCamp) ||
+            camp.type === "number" ||
+            camp.type === "date"
+          ) {
+            atinse.add(numeCamp);
+            valideazaCamp(numeCamp);
+          }
+
+          if (
+            numeCamp === "sosire" &&
+            (atinse.has("plecare") || formular.elements.plecare.value)
+          ) {
+            valideazaCamp("plecare");
+          }
+
+          if (numeCamp === "adulti") {
+            valideazaCamp("copii");
+          }
+
+          if (numeCamp === "sosire" || numeCamp === "plecare") {
+            actualizeazaEstimare();
+          }
+        });
+      });
+
+      formular.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        let primulGresit = null;
+
+        Object.keys(reguli).forEach((numeCamp) => {
+          atinse.add(numeCamp);
+          const valid = valideazaCamp(numeCamp);
+          if (!valid && !primulGresit) {
+            primulGresit = formular.elements[numeCamp];
+          }
+        });
+
+        if (primulGresit) {
+          mesajConfirmare.classList.add("ascuns");
+          primulGresit.focus();
+          return;
+        }
+
+        const nume = formular.elements.nume.value.trim();
+        const sosire = formular.elements.sosire.value;
+        const plecare = formular.elements.plecare.value;
+        const adulti = Number(formular.elements.adulti.value);
+        const copii = Number(formular.elements.copii.value);
+        const nopti = calculeazaNopti(sosire, plecare);
+        const total = nopti * PRET_NOAPTE;
+
+        const rezervare = {
+          nume,
+          sosire,
+          plecare,
+          adulti,
+          copii,
+          nopti,
+          total,
+        };
+        salveaza(CHEIE, rezervare);
+
+        const eticheta = nopti === 1 ? "noapte" : "nopți";
+        mesajConfirmare.textContent = `Rezervare salvată pentru ${nume}: ${nopti} ${eticheta}, total ${total} lei.`;
+        mesajConfirmare.classList.remove("ascuns");
+      });
+
+      const ultimaRezervare = citeste(CHEIE, null);
+      if (ultimaRezervare && ultimaRezervare.nume) {
+        formular.elements.nume.value = ultimaRezervare.nume;
+      }
+
+      actualizeazaEstimare();
+    </script>
+  </body>
+</html>

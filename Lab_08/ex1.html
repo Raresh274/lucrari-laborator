@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 1 — Înscriere</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3f3126;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 480px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 20px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        padding: 28px;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(92, 58, 33, 0.08);
+      }
+
+      .camp {
+        margin-bottom: 16px;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #3c3128;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="password"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border: 1px solid #d8cfc4;
+        border-radius: 8px;
+        font-size: 15px;
+        background-color: #ffffff;
+        color: #3c3128;
+        outline: none;
+        transition:
+          border-color 0.2s ease,
+          background-color 0.2s ease;
+      }
+
+      input[type="text"]:focus,
+      input[type="email"]:focus,
+      input[type="password"]:focus {
+        border-color: #3c3128;
+        box-shadow: 0 0 0 1px #3c3128;
+      }
+
+      input.invalid {
+        border-color: #c84b31;
+        background-color: #fdf4f2;
+      }
+
+      input.invalid:focus {
+        border-color: #3c3128;
+        box-shadow: 0 0 0 1px #3c3128;
+      }
+
+      .bifa-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 400;
+        cursor: pointer;
+        user-select: none;
+        margin-bottom: 4px;
+      }
+
+      .eroare {
+        margin: 5px 0 0;
+        font-size: 13px;
+        color: #c84b31;
+        min-height: 18px;
+      }
+
+      button[type="submit"] {
+        padding: 10px 20px;
+        border-radius: 8px;
+        border: 1px solid #5c3a21;
+        background-color: #5c3a21;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 4px;
+        transition:
+          opacity 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      button[type="submit"]:hover {
+        opacity: 0.9;
+      }
+
+      button[type="submit"]:active {
+        transform: scale(0.97);
+      }
+
+      #mesaj-succes {
+        margin: 16px 0 0;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background-color: #ddf3e6;
+        color: #1f7a44;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .ascuns {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 1 — Înscriere</h1>
+
+      <div class="card">
+        <form id="formular" novalidate>
+          <div class="camp">
+            <label for="nume">Nume utilizator</label>
+            <input id="nume" name="nume" type="text" autocomplete="username" />
+            <p id="eroare-nume" class="eroare"></p>
+          </div>
+
+          <div class="camp">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" autocomplete="email" />
+            <p id="eroare-email" class="eroare"></p>
+          </div>
+
+          <div class="camp">
+            <label for="parola">Parola</label>
+            <input
+              id="parola"
+              name="parola"
+              type="password"
+              autocomplete="new-password"
+            />
+            <p id="eroare-parola" class="eroare"></p>
+          </div>
+
+          <div class="camp">
+            <label for="confirmare">Confirmă parola</label>
+            <input
+              id="confirmare"
+              name="confirmare"
+              type="password"
+              autocomplete="new-password"
+            />
+            <p id="eroare-confirmare" class="eroare"></p>
+          </div>
+
+          <div class="camp">
+            <label class="bifa-label" for="acord">
+              <input id="acord" name="acord" type="checkbox" />
+              Sunt de acord cu regulamentul
+            </label>
+            <p id="eroare-acord" class="eroare"></p>
+          </div>
+
+          <button type="submit">Înscrie-mă</button>
+          <p id="mesaj-succes" class="ascuns"></p>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const formular = document.querySelector("#formular");
+      const mesajSucces = document.querySelector("#mesaj-succes");
+      const atinse = new Set();
+
+      const reguli = {
+        nume: (camp) => {
+          const v = camp.value.trim();
+          if (!/^[A-Za-z0-9_]{3,}$/.test(v)) {
+            return "Minimum 3 caractere: litere, cifre sau _ (fără spații).";
+          }
+          return "";
+        },
+        email: (camp) => {
+          const v = camp.value.trim();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+            return "Scrie o adresă de e-mail validă.";
+          }
+          return "";
+        },
+        parola: (camp) => {
+          const v = camp.value;
+          if (v.length < 8) {
+            return "Parola trebuie să aibă minimum 8 caractere.";
+          }
+          if (!(/[A-Za-z]/.test(v) && /[0-9]/.test(v))) {
+            return "Parola trebuie să conțină cel puțin o literă și o cifră.";
+          }
+          return "";
+        },
+        confirmare: (camp) => {
+          if (
+            camp.value === "" ||
+            camp.value !== formular.elements.parola.value
+          ) {
+            return "Parolele nu coincid.";
+          }
+          return "";
+        },
+        acord: (camp) => {
+          if (!camp.checked) {
+            return "Trebuie să accepți regulamentul.";
+          }
+          return "";
+        },
+      };
+
+      function valideazaCamp(numeCamp) {
+        const camp = formular.elements[numeCamp];
+        const zonaEroare = document.querySelector(`#eroare-${numeCamp}`);
+        const mesaj = reguli[numeCamp](camp);
+
+        zonaEroare.textContent = mesaj;
+        camp.classList.toggle("invalid", mesaj !== "");
+        return mesaj === "";
+      }
+
+      Object.keys(reguli).forEach((numeCamp) => {
+        const camp = formular.elements[numeCamp];
+
+        camp.addEventListener("blur", () => {
+          atinse.add(numeCamp);
+          valideazaCamp(numeCamp);
+        });
+
+        const eveniment = camp.type === "checkbox" ? "change" : "input";
+        camp.addEventListener(eveniment, () => {
+          mesajSucces.classList.add("ascuns");
+
+          if (camp.type === "checkbox") {
+            atinse.add(numeCamp);
+          }
+
+          if (atinse.has(numeCamp)) {
+            valideazaCamp(numeCamp);
+          }
+
+          if (numeCamp === "parola" && atinse.has("confirmare")) {
+            valideazaCamp("confirmare");
+          }
+        });
+      });
+
+      formular.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        let primulGresit = null;
+
+        Object.keys(reguli).forEach((numeCamp) => {
+          atinse.add(numeCamp);
+          const valid = valideazaCamp(numeCamp);
+          if (!valid && !primulGresit) {
+            primulGresit = formular.elements[numeCamp];
+          }
+        });
+
+        if (primulGresit) {
+          mesajSucces.classList.add("ascuns");
+          primulGresit.focus();
+          return;
+        }
+
+        const numeUtilizator = formular.elements.nume.value.trim();
+        mesajSucces.textContent = `Bine ai venit, ${numeUtilizator}!`;
+        mesajSucces.classList.remove("ascuns");
+
+        formular.reset();
+        atinse.clear();
+        Object.keys(reguli).forEach((numeCamp) => {
+          formular.elements[numeCamp].classList.remove("invalid");
+          document.querySelector(`#eroare-${numeCamp}`).textContent = "";
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 2</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function CardCurs({ nume, profesor, credite, obligatoriu }) {
+        return (
+          <article style={styles.card}>
+            <div style={styles.antet}>
+              <h2 style={styles.nume}>{nume}</h2>
+              <span
+                style={{
+                  ...styles.insigna,
+                  ...(obligatoriu ? styles.obligatoriu : styles.optional),
+                }}
+              >
+                {obligatoriu ? "Obligatoriu" : "Opțional"}
+              </span>
+            </div>
+            <p style={styles.linie}>{profesor}</p>
+            <p style={styles.linie}>{credite} credite</p>
+          </article>
+        );
+      }
+
+      function Ex2() {
+        const [cursuri, setCursuri] = useState([]);
+
+        useEffect(() => {
+          fetch("data/cursuri.json")
+            .then((raspuns) => raspuns.json())
+            .then((date) => setCursuri(date));
+        }, []);
+
+        const totalCredite = cursuri.reduce((suma, c) => suma + c.credite, 0);
+        const nrObligatorii = cursuri.filter((c) => c.obligatoriu).length;
+
+        return (
+          <main style={styles.pagina}>
+            <div style={styles.container}>
+              <div style={styles.lista}>
+                {cursuri.map((curs) => (
+                  <CardCurs
+                    key={curs.id}
+                    nume={curs.nume}
+                    profesor={curs.profesor}
+                    credite={curs.credite}
+                    obligatoriu={curs.obligatoriu}
+                  />
+                ))}
+              </div>
+
+              <p style={styles.rezumat}>
+                {cursuri.length} cursuri, {totalCredite} de credite în total
+              </p>
+              <p style={styles.rezumat}>{nrObligatorii} obligatorii</p>
+            </div>
+          </main>
+        );
+      }
+
+      const styles = {
+        pagina: {
+          minHeight: "100vh",
+          backgroundColor: "#f8f4ed",
+          padding: "32px",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          color: "#3a2e25",
+          boxSizing: "border-box",
+        },
+        container: {
+          maxWidth: "560px",
+        },
+        lista: {
+          display: "flex",
+          flexDirection: "column",
+          gap: "14px",
+          marginBottom: "18px",
+        },
+        card: {
+          backgroundColor: "#ffffff",
+          padding: "18px 22px",
+          borderRadius: "14px",
+          boxShadow: "0 6px 18px rgba(92, 58, 33, 0.07)",
+        },
+        antet: {
+          display: "flex",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: "10px",
+          marginBottom: "6px",
+        },
+        nume: {
+          margin: 0,
+          fontSize: "17px",
+          color: "#2e241d",
+        },
+        insigna: {
+          display: "inline-block",
+          padding: "3px 10px",
+          borderRadius: "999px",
+          fontSize: "12px",
+          fontWeight: 600,
+        },
+        obligatoriu: {
+          backgroundColor: "#ddf3e6",
+          color: "#1f7a44",
+        },
+        optional: {
+          backgroundColor: "#ebe8e4",
+          color: "#7c756f",
+        },
+        linie: {
+          margin: "4px 0",
+          fontSize: "14px",
+          color: "#7a6f66",
+        },
+        rezumat: {
+          margin: "10px 0",
+          fontSize: "14px",
+          color: "#3a2e25",
+        },
+      };
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<Ex2 />);
+    </script>
+  </body>
+</html>

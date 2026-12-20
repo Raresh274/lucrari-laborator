@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "zi": "Luni",
+    "ora": "08:00",
+    "materia": "Programare web",
+    "sala": "A101",
+    "tip": "curs"
+  },
+  {
+    "id": 2,
+    "zi": "Luni",
+    "ora": "10:00",
+    "materia": "Programare web",
+    "sala": "Lab 3",
+    "tip": "laborator"
+  },
+  {
+    "id": 3,
+    "zi": "Luni",
+    "ora": "12:00",
+    "materia": "Baze de date",
+    "sala": "A205",
+    "tip": "curs"
+  },
+  {
+    "id": 4,
+    "zi": "Miercuri",
+    "ora": "09:00",
+    "materia": "Rețele de calculatoare",
+    "sala": "A101",
+    "tip": "curs"
+  },
+  {
+    "id": 5,
+    "zi": "Miercuri",
+    "ora": "11:00",
+    "materia": "Rețele de calculatoare",
+    "sala": "Lab 1",
+    "tip": "laborator"
+  }
+]

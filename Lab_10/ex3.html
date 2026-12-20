@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 3</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const animale = [
+        { id: 1, nume: "Rex", specie: "caine", varsta: 3, adoptat: false },
+        { id: 2, nume: "Mia", specie: "pisica", varsta: 1, adoptat: false },
+        { id: 3, nume: "Bobiță", specie: "caine", varsta: 7, adoptat: true },
+        { id: 4, nume: "Luna", specie: "pisica", varsta: 4, adoptat: false },
+        { id: 5, nume: "Fulg", specie: "iepure", varsta: 2, adoptat: false },
+        { id: 6, nume: "Max", specie: "caine", varsta: 5, adoptat: false },
+        { id: 7, nume: "Tigrică", specie: "pisica", varsta: 9, adoptat: true },
+      ];
+
+      const numeSpecie = {
+        caine: "Câine",
+        pisica: "Pisică",
+        iepure: "Iepure",
+      };
+
+      function CardAnimal({ nume, specie, varsta, adoptat }) {
+        const etichetaVarsta = varsta === 1 ? "an" : "ani";
+
+        return (
+          <article style={styles.card}>
+            <h3 style={styles.nume}>{nume}</h3>
+            <p style={styles.detalii}>
+              {numeSpecie[specie]} · {varsta} {etichetaVarsta}
+            </p>
+            <span
+              style={{
+                ...styles.insigna,
+                ...(adoptat ? styles.adoptat : styles.disponibil),
+              }}
+            >
+              {adoptat ? "Adoptat" : "Disponibil"}
+            </span>
+          </article>
+        );
+      }
+
+      function ListaAnimale({ animale }) {
+        if (animale.length === 0) {
+          return <p style={styles.gol}>Niciun animal de afișat.</p>;
+        }
+
+        return (
+          <div style={styles.grid}>
+            {animale.map((animal) => (
+              <CardAnimal
+                key={animal.id}
+                nume={animal.nume}
+                specie={animal.specie}
+                varsta={animal.varsta}
+                adoptat={animal.adoptat}
+              />
+            ))}
+          </div>
+        );
+      }
+
+      function Ex3() {
+        const disponibile = animale.filter((a) => !a.adoptat);
+        const adoptate = animale.filter((a) => a.adoptat);
+        const iepuriAdoptati = animale.filter(
+          (a) => a.specie === "iepure" && a.adoptat,
+        );
+
+        return (
+          <main style={styles.pagina}>
+            <div style={styles.container}>
+              <section style={styles.sectiune}>
+                <h2 style={styles.titluSectiune}>Caută o familie</h2>
+                <ListaAnimale animale={disponibile} />
+              </section>
+
+              <section style={styles.sectiune}>
+                <h2 style={styles.titluSectiune}>Adoptate</h2>
+                <ListaAnimale animale={adoptate} />
+              </section>
+
+              <section style={styles.sectiune}>
+                <h2 style={styles.titluSectiune}>
+                  Iepuri adoptați (listă goală)
+                </h2>
+                <ListaAnimale animale={iepuriAdoptati} />
+              </section>
+            </div>
+          </main>
+        );
+      }
+
+      const styles = {
+        pagina: {
+          minHeight: "100vh",
+          backgroundColor: "#f8f4ed",
+          padding: "32px",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          color: "#3a2e25",
+          boxSizing: "border-box",
+        },
+        container: {
+          maxWidth: "640px",
+        },
+        sectiune: {
+          marginBottom: "28px",
+        },
+        titluSectiune: {
+          margin: "0 0 14px",
+          fontSize: "17px",
+          color: "#2e241d",
+        },
+        grid: {
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: "14px",
+        },
+        card: {
+          backgroundColor: "#ffffff",
+          borderRadius: "14px",
+          padding: "18px 20px",
+          boxShadow: "0 6px 18px rgba(92, 58, 33, 0.07)",
+        },
+        nume: {
+          margin: "0 0 6px",
+          fontSize: "17px",
+          color: "#2e241d",
+        },
+        detalii: {
+          margin: "0 0 12px",
+          fontSize: "13px",
+          color: "#7a6f66",
+        },
+        insigna: {
+          display: "inline-block",
+          padding: "4px 12px",
+          borderRadius: "999px",
+          fontSize: "12px",
+          fontWeight: 600,
+        },
+        disponibil: {
+          backgroundColor: "#ddf3e6",
+          color: "#1f7a44",
+        },
+        adoptat: {
+          backgroundColor: "#ebe8e4",
+          color: "#7c756f",
+        },
+        gol: {
+          margin: 0,
+          fontSize: "14px",
+          fontStyle: "italic",
+          color: "#7a6f66",
+        },
+      };
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<Ex3 />);
+    </script>
+  </body>
+</html>

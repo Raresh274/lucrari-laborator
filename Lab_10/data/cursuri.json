@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "nume": "Programare web",
+    "profesor": "Conf. Popa",
+    "credite": 6,
+    "obligatoriu": true
+  },
+  {
+    "id": 2,
+    "nume": "Baze de date",
+    "profesor": "Lect. Marin",
+    "credite": 5,
+    "obligatoriu": true
+  },
+  {
+    "id": 3,
+    "nume": "Grafică pe calculator",
+    "profesor": "Conf. Rusu",
+    "credite": 4,
+    "obligatoriu": false
+  },
+  {
+    "id": 4,
+    "nume": "Rețele de calculatoare",
+    "profesor": "Prof. Stan",
+    "credite": 5,
+    "obligatoriu": true
+  },
+  {
+    "id": 5,
+    "nume": "Inteligență artificială",
+    "profesor": "Lect. Toma",
+    "credite": 4,
+    "obligatoriu": false
+  }
+]

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 5</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #faf3e8;
+        color: #3d3025;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 640px;
+      }
+
+      .sectiune-zi {
+        margin-bottom: 28px;
+      }
+
+      .sectiune-zi h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+        color: #342a22;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #ffffff;
+        box-shadow: 0 4px 16px rgba(92, 58, 33, 0.06);
+      }
+
+      thead {
+        background-color: #5b3a23;
+        color: #ffffff;
+      }
+
+      th,
+      td {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 14px;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid #ebe2d4;
+      }
+
+      tbody tr.laborator {
+        background-color: #fbf0ce;
+      }
+
+      .rezumat {
+        margin: 12px 0 0;
+        font-size: 14px;
+        color: #3e3229;
+      }
+
+      .fara-ore {
+        margin: 0;
+        font-size: 14px;
+        font-style: italic;
+        color: #887d73;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      function RandOrar({ ora, materia, sala, tip }) {
+        return (
+          <tr className={tip === "laborator" ? "laborator" : ""}>
+            <td>{ora}</td>
+            <td>{materia}</td>
+            <td>{sala}</td>
+            <td>{tip}</td>
+          </tr>
+        );
+      }
+
+      function Zi({ titlu, ore }) {
+        if (ore.length === 0) {
+          return (
+            <section className="sectiune-zi">
+              <h2>{titlu}</h2>
+              <p className="fara-ore">Nicio oră în această zi.</p>
+            </section>
+          );
+        }
+
+        const nrLaboratoare = ore.filter((o) => o.tip === "laborator").length;
+        const etichetaOre = ore.length === 1 ? "oră" : "ore";
+
+        return (
+          <section className="sectiune-zi">
+            <h2>{titlu}</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Ora</th>
+                  <th>Materia</th>
+                  <th>Sala</th>
+                  <th>Tipul</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ore.map((intrare) => (
+                  <RandOrar
+                    key={intrare.id}
+                    ora={intrare.ora}
+                    materia={intrare.materia}
+                    sala={intrare.sala}
+                    tip={intrare.tip}
+                  />
+                ))}
+              </tbody>
+            </table>
+            <p className="rezumat">
+              {ore.length} {etichetaOre}, dintre care {nrLaboratoare} de
+              laborator
+            </p>
+          </section>
+        );
+      }
+
+      function Ex5() {
+        const [orar, setOrar] = useState([]);
+
+        useEffect(() => {
+          fetch("data/orar.json")
+            .then((raspuns) => raspuns.json())
+            .then((date) => setOrar(date));
+        }, []);
+
+        return (
+          <main className="container">
+            <Zi titlu="Luni" ore={orar.filter((o) => o.zi === "Luni")} />
+            <Zi titlu="Marți" ore={orar.filter((o) => o.zi === "Marți")} />
+            <Zi
+              titlu="Miercuri"
+              ore={orar.filter((o) => o.zi === "Miercuri")}
+            />
+          </main>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<Ex5 />);
+    </script>
+  </body>
+</html>

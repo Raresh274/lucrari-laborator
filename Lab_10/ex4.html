@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 4</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  </head>
+  <body style="margin: 0">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      function Panou({ titlu, children }) {
+        return (
+          <section style={styles.panou}>
+            <h2 style={styles.titlu}>{titlu}</h2>
+            <div style={styles.continut}>{children}</div>
+          </section>
+        );
+      }
+
+      function Alerta({ tip = "info", important = false, children }) {
+        const stilTip = styles.tipuri[tip] || styles.tipuri.info;
+
+        return (
+          <div style={{ ...styles.alerta, ...stilTip }}>
+            {important ? <strong>{children}</strong> : children}
+          </div>
+        );
+      }
+
+      function Ex4() {
+        return (
+          <main style={styles.pagina}>
+            <div style={styles.container}>
+              <Panou titlu="Rezervare">
+                <p style={styles.text}>
+                  Masa pentru 4 persoane, sâmbătă, ora 12:30.
+                </p>
+                <Alerta tip="succes">Rezervarea a fost salvată.</Alerta>
+              </Panou>
+
+              <Panou titlu="Probleme">
+                <Alerta tip="eroare" important>
+                  Data nu poate fi în trecut.
+                </Alerta>
+                <Alerta>Programul se poate schimba de sărbători.</Alerta>
+              </Panou>
+            </div>
+          </main>
+        );
+      }
+
+      const styles = {
+        pagina: {
+          minHeight: "100vh",
+          backgroundColor: "#f8f4ed",
+          padding: "32px",
+          fontFamily: "system-ui, -apple-system, sans-serif",
+          color: "#3d3025",
+          boxSizing: "border-box",
+        },
+        container: {
+          maxWidth: "560px",
+          display: "flex",
+          flexDirection: "column",
+          gap: "18px",
+        },
+        panou: {
+          backgroundColor: "#ffffff",
+          border: "1.5px solid #6e4c36",
+          borderRadius: "12px",
+          padding: "18px 20px",
+        },
+        titlu: {
+          margin: "0 0 12px",
+          fontSize: "17px",
+          color: "#6e4c36",
+        },
+        continut: {
+          display: "flex",
+          flexDirection: "column",
+          gap: "12px",
+        },
+        text: {
+          margin: 0,
+          fontSize: "14px",
+          color: "#3a2e25",
+        },
+        alerta: {
+          padding: "10px 14px",
+          borderRadius: "6px",
+          fontSize: "14px",
+        },
+        tipuri: {
+          info: {
+            backgroundColor: "#e4edfc",
+            color: "#2a5db0",
+          },
+          succes: {
+            backgroundColor: "#dff3e7",
+            color: "#1f7a44",
+          },
+          eroare: {
+            backgroundColor: "#fce2de",
+            color: "#c84b31",
+          },
+        },
+      };
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<Ex4 />);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 5 — Produse și recenzii</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3a2e25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 720px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 20px;
+      }
+
+      .controale {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 24px;
+      }
+
+      label {
+        font-size: 14px;
+        color: #3a2e25;
+      }
+
+      select {
+        padding: 6px 10px;
+        border: 1px solid #b5aba0;
+        border-radius: 6px;
+        font-size: 14px;
+        background-color: #ffffff;
+        color: #3a2e25;
+        outline: none;
+      }
+
+      select:focus {
+        border-color: #5c3a21;
+      }
+
+      #stare {
+        margin: 0 0 16px;
+        font-size: 14px;
+        color: #5c4f44;
+      }
+
+      #stare.eroare {
+        color: #c84b31;
+        font-weight: 600;
+      }
+
+      .ascuns {
+        display: none;
+      }
+
+      #lista-produse {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 14px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        padding: 16px 18px;
+        box-shadow: 0 4px 14px rgba(92, 58, 33, 0.07);
+      }
+
+      .card h2 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        color: #2e241d;
+      }
+
+      .pret {
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+        color: #7a4c32;
+      }
+
+      .nota {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: #9a6b16;
+      }
+
+      .fara-recenzii {
+        margin: 0;
+        font-size: 14px;
+        color: #8a7f75;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 5 — Produse și recenzii</h1>
+
+      <div class="controale">
+        <label for="sortare">Sortează după</label>
+        <select id="sortare">
+          <option value="nota">notă (descrescător)</option>
+          <option value="nume">nume (A–Z)</option>
+          <option value="pret-cresc">preț (crescător)</option>
+          <option value="pret-desc">preț (descrescător)</option>
+        </select>
+      </div>
+
+      <p id="stare">Se încarcă...</p>
+      <div id="lista-produse"></div>
+    </div>
+
+    <script>
+      const selectSortare = document.querySelector("#sortare");
+      const stare = document.querySelector("#stare");
+      const listaProduse = document.querySelector("#lista-produse");
+
+      let lista = [];
+
+      function formateazaNota(medie) {
+        return medie.toFixed(1).replace(".", ",");
+      }
+
+      function afiseaza() {
+        const criteriu = selectSortare.value;
+        const copie = [...lista];
+
+        if (criteriu === "nota") {
+          copie.sort((a, b) => (b.medie ?? -1) - (a.medie ?? -1));
+        } else if (criteriu === "nume") {
+          copie.sort((a, b) => a.nume.localeCompare(b.nume, "ro"));
+        } else if (criteriu === "pret-cresc") {
+          copie.sort((a, b) => a.pret - b.pret);
+        } else if (criteriu === "pret-desc") {
+          copie.sort((a, b) => b.pret - a.pret);
+        }
+
+        listaProduse.innerHTML = "";
+
+        copie.forEach((produs) => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          const titlu = document.createElement("h2");
+          titlu.textContent = produs.nume;
+
+          const pret = document.createElement("p");
+          pret.className = "pret";
+          pret.textContent = `${produs.pret} lei`;
+
+          const recenzieEl = document.createElement("p");
+          if (produs.nr > 0) {
+            recenzieEl.className = "nota";
+            const eticheta = produs.nr === 1 ? "recenzie" : "recenzii";
+            recenzieEl.textContent = `★ ${formateazaNota(produs.medie)} (${produs.nr} ${eticheta})`;
+          } else {
+            recenzieEl.className = "fara-recenzii";
+            recenzieEl.textContent = "—";
+          }
+
+          card.append(titlu, pret, recenzieEl);
+          listaProduse.appendChild(card);
+        });
+      }
+
+      async function incarcaDate() {
+        stare.textContent = "Se încarcă...";
+        stare.classList.remove("eroare", "ascuns");
+
+        try {
+          const [raspProduse, raspRecenzii] = await Promise.all([
+            fetch("data/produse.json"),
+            fetch("data/recenzii.json"),
+          ]);
+
+          if (!raspProduse.ok || !raspRecenzii.ok) {
+            throw new Error("Eroare la încărcare");
+          }
+
+          const [produse, recenzii] = await Promise.all([
+            raspProduse.json(),
+            raspRecenzii.json(),
+          ]);
+
+          lista = produse.map((p) => {
+            const note = recenzii.filter((r) => r.produsId === p.id);
+            const nr = note.length;
+            const medie =
+              nr > 0 ? note.reduce((total, r) => total + r.nota, 0) / nr : null;
+            return { ...p, medie, nr };
+          });
+
+          stare.classList.add("ascuns");
+          afiseaza();
+        } catch {
+          stare.textContent = "Nu am putut încărca produsele și recenziile.";
+          stare.classList.add("eroare");
+        }
+      }
+
+      selectSortare.addEventListener("change", afiseaza);
+
+      incarcaDate();
+    </script>
+  </body>
+</html>

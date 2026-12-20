@@ -1,0 +1,9 @@
+[
+  { "id": 1, "nume": "Espresso", "pret": 9 },
+  { "id": 2, "nume": "Flat white", "pret": 14 },
+  { "id": 3, "nume": "Latte cu caramel", "pret": 16 },
+  { "id": 4, "nume": "Croissant cu unt", "pret": 8 },
+  { "id": 5, "nume": "Brioșă cu afine", "pret": 10 },
+  { "id": 6, "nume": "Cheesecake cu zmeură", "pret": 18 },
+  { "id": 7, "nume": "Ceai verde", "pret": 10 }
+]

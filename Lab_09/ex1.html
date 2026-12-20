@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 1 — Studenții grupei</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3a2e25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 640px;
+      }
+
+      h1 {
+        color: #674227;
+        margin: 0 0 24px;
+      }
+
+      #stare {
+        margin: 0 0 16px;
+        font-size: 15px;
+        color: #5c4f44;
+      }
+
+      #stare.eroare {
+        color: #c84b31;
+        font-weight: 600;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: #ffffff;
+        box-shadow: 0 4px 16px rgba(92, 58, 33, 0.06);
+      }
+
+      thead {
+        background-color: #553620;
+        color: #ffffff;
+      }
+
+      th,
+      td {
+        padding: 10px 14px;
+        text-align: left;
+        font-size: 14px;
+      }
+
+      th:last-child,
+      td:last-child {
+        text-align: right;
+      }
+
+      tbody tr {
+        border-bottom: 1px solid #e6dfd5;
+      }
+
+      tbody tr.evidentiat {
+        background-color: #faf0d2;
+      }
+
+      #rezumat {
+        margin: 14px 0 0;
+        font-size: 14px;
+        color: #45362b;
+      }
+
+      .ascuns {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 1 — Studenții grupei</h1>
+
+      <p id="stare">Se încarcă...</p>
+
+      <table id="tabel" class="ascuns">
+        <thead>
+          <tr>
+            <th>Nume</th>
+            <th>Grupa</th>
+            <th>Media</th>
+          </tr>
+        </thead>
+        <tbody id="corp-tabel"></tbody>
+      </table>
+
+      <p id="rezumat" class="ascuns"></p>
+    </div>
+
+    <script>
+      const stare = document.querySelector("#stare");
+      const tabel = document.querySelector("#tabel");
+      const corpTabel = document.querySelector("#corp-tabel");
+      const rezumat = document.querySelector("#rezumat");
+
+      async function incarcaStudenti() {
+        stare.textContent = "Se încarcă...";
+        stare.classList.remove("eroare", "ascuns");
+        tabel.classList.add("ascuns");
+        rezumat.classList.add("ascuns");
+
+        try {
+          const raspuns = await fetch("data/studenti.json");
+          if (!raspuns.ok) {
+            throw new Error(`HTTP ${raspuns.status}`);
+          }
+
+          const studenti = await raspuns.json();
+          studenti.sort((a, b) => b.medie - a.medie);
+
+          corpTabel.innerHTML = "";
+
+          studenti.forEach((student) => {
+            const tr = document.createElement("tr");
+            if (student.medie >= 9.5) {
+              tr.classList.add("evidentiat");
+            }
+
+            const tdNume = document.createElement("td");
+            tdNume.textContent = student.nume;
+
+            const tdGrupa = document.createElement("td");
+            tdGrupa.textContent = student.grupa;
+
+            const tdMedie = document.createElement("td");
+            tdMedie.textContent = student.medie.toFixed(2);
+
+            tr.append(tdNume, tdGrupa, tdMedie);
+            corpTabel.appendChild(tr);
+          });
+
+          const mediaGrupei =
+            studenti.reduce((total, s) => total + s.medie, 0) / studenti.length;
+
+          rezumat.textContent = `${studenti.length} studenți, media grupei: ${mediaGrupei.toFixed(2)}`;
+
+          stare.classList.add("ascuns");
+          tabel.classList.remove("ascuns");
+          rezumat.classList.remove("ascuns");
+        } catch {
+          stare.textContent = "Nu am putut încărca lista.";
+          stare.classList.add("eroare");
+        }
+      }
+
+      incarcaStudenti();
+    </script>
+  </body>
+</html>

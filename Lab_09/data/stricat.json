@@ -1,0 +1,7 @@
+{
+  "nume": "Rex",
+  "varsta": 5,
+  "rasa": "Labrador",
+  "culoare": "negru",
+  "prieteni": ["Max", "Bella", "Charlie"]
+}

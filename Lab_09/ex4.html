@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 4 — Ce a mers prost?</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f4ed;
+        color: #3a2e25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 600px;
+      }
+
+      h1 {
+        color: #5c3a21;
+        margin: 0 0 22px;
+      }
+
+      .butoane {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      button {
+        padding: 10px 16px;
+        border-radius: 8px;
+        border: none;
+        background-color: #5c3a21;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          opacity 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      button:active {
+        transform: scale(0.97);
+      }
+
+      #mesaj {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        min-height: 22px;
+      }
+
+      #mesaj.incarcare {
+        color: #5c4f44;
+        font-weight: 400;
+      }
+
+      #mesaj.succes {
+        color: #1f7a44;
+      }
+
+      #mesaj.eroare {
+        color: #c84b31;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 4 — Ce a mers prost?</h1>
+
+      <div class="butoane">
+        <button type="button" data-url="data/animale.json">Fișier bun</button>
+        <button type="button" data-url="data/inexistent.json">
+          Fișier lipsă
+        </button>
+        <button type="button" data-url="data/stricat.json">JSON stricat</button>
+        <button
+          type="button"
+          data-url="https://nu-exista-serverul.invalid/date.json"
+        >
+          Fără rețea
+        </button>
+      </div>
+
+      <p id="mesaj"></p>
+    </div>
+
+    <script>
+      const butoane = document.querySelectorAll(".butoane button");
+      const mesaj = document.querySelector("#mesaj");
+
+      function seteazaMesaj(text, tip) {
+        mesaj.textContent = text;
+        mesaj.className = tip;
+      }
+
+      async function incearcaCitirea(url) {
+        seteazaMesaj("Se încarcă...", "incarcare");
+
+        try {
+          const raspuns = await fetch(url);
+          if (!raspuns.ok) {
+            const e = new Error("http");
+            e.status = raspuns.status;
+            throw e;
+          }
+
+          const date = await raspuns.json();
+          const nr = Array.isArray(date)
+            ? date.length
+            : Object.keys(date).length;
+          seteazaMesaj(`Am citit ${nr} elemente.`, "succes");
+        } catch (eroare) {
+          if (eroare.status) {
+            if (eroare.status === 404) {
+              seteazaMesaj("Fișierul nu există (404).", "eroare");
+            } else {
+              seteazaMesaj(`Eroare de server (${eroare.status}).`, "eroare");
+            }
+          } else if (eroare.name === "SyntaxError") {
+            seteazaMesaj("Fișierul există, dar nu este JSON valid.", "eroare");
+          } else {
+            seteazaMesaj(
+              "Nu pot ajunge la server. Verifică conexiunea.",
+              "eroare",
+            );
+          }
+        }
+      }
+
+      butoane.forEach((buton) => {
+        buton.addEventListener("click", () => {
+          incearcaCitirea(buton.dataset.url);
+        });
+      });
+    </script>
+  </body>
+</html>

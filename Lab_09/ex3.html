@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 3 — Vremea în orașe</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f2e9;
+        color: #382d25;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 560px;
+      }
+
+      h1 {
+        color: #5e3c24;
+        margin: 0 0 22px;
+      }
+
+      .controale {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 28px;
+      }
+
+      label {
+        font-size: 15px;
+        color: #3a2e25;
+      }
+
+      select {
+        padding: 7px 10px;
+        border: 1px solid #a99e93;
+        border-radius: 6px;
+        font-size: 14px;
+        background-color: #ffffff;
+        color: #3b3027;
+        outline: none;
+      }
+
+      select:focus {
+        border-color: #52341f;
+      }
+
+      button {
+        padding: 9px 18px;
+        border-radius: 8px;
+        border: none;
+        background-color: #5f3d25;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          opacity 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      button:hover:not(:disabled) {
+        opacity: 0.9;
+      }
+
+      button:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      #stare {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #5f5043;
+      }
+
+      #stare.eroare {
+        color: #d34d32;
+        font-weight: 600;
+      }
+
+      #oras-titlu {
+        margin: 0 0 12px;
+        font-size: 24px;
+        color: #32271e;
+      }
+
+      #temperatura {
+        margin: 0 0 14px;
+        font-size: 40px;
+        font-weight: 700;
+        color: #482d1a;
+      }
+
+      #descriere,
+      #vant {
+        margin: 0 0 10px;
+        font-size: 15px;
+        color: #3a2d23;
+      }
+
+      .ascuns {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 3 — Vremea în orașe</h1>
+
+      <div class="controale">
+        <label for="select-oras">Oraș</label>
+        <select id="select-oras"></select>
+        <button id="btn-actualizeaza" type="button">Actualizează</button>
+      </div>
+
+      <p id="stare" class="ascuns"></p>
+
+      <div id="rezultat" class="ascuns">
+        <h2 id="oras-titlu"></h2>
+        <p id="temperatura"></p>
+        <p id="descriere"></p>
+        <p id="vant"></p>
+      </div>
+    </div>
+
+    <script>
+      const orase = {
+        cluj: { nume: "Cluj-Napoca", lat: 46.7712, lon: 23.6236 },
+        bucuresti: { nume: "București", lat: 44.4268, lon: 26.1025 },
+        timisoara: { nume: "Timișoara", lat: 45.7489, lon: 21.2087 },
+        iasi: { nume: "Iași", lat: 47.1585, lon: 27.6014 },
+        brasov: { nume: "Brașov", lat: 45.6427, lon: 25.5887 },
+        oradea: { nume: "Oradea", lat: 47.0465, lon: 21.9189 },
+        constanta: { nume: "Constanța", lat: 44.1598, lon: 28.6348 },
+      };
+
+      const descrieri = {
+        0: "senin",
+        1: "predominant senin",
+        2: "parțial noros",
+        3: "noros",
+        45: "ceață",
+        48: "ceață cu chiciură",
+        51: "burniță slabă",
+        53: "burniță moderată",
+        55: "burniță densă",
+        56: "burniță înghețată slabă",
+        57: "burniță înghețată densă",
+        61: "ploaie slabă",
+        63: "ploaie moderată",
+        65: "ploaie abundentă",
+        66: "ploaie înghețată slabă",
+        67: "ploaie înghețată puternică",
+        71: "ninsoare slabă",
+        73: "ninsoare moderată",
+        75: "ninsoare abundentă",
+        77: "grăunți de zăpadă",
+        80: "averse slabe de ploaie",
+        81: "averse moderate de ploaie",
+        82: "averse puternice de ploaie",
+        85: "averse slabe de ninsoare",
+        86: "averse puternice de ninsoare",
+        95: "furtună",
+        96: "furtună cu grindină slabă",
+        99: "furtună cu grindină puternică",
+      };
+
+      const selectOras = document.querySelector("#select-oras");
+      const btnActualizeaza = document.querySelector("#btn-actualizeaza");
+      const stare = document.querySelector("#stare");
+      const rezultat = document.querySelector("#rezultat");
+      const orasTitlu = document.querySelector("#oras-titlu");
+      const temperatura = document.querySelector("#temperatura");
+      const descriere = document.querySelector("#descriere");
+      const vant = document.querySelector("#vant");
+
+      for (const [cheie, oras] of Object.entries(orase)) {
+        const optiune = document.createElement("option");
+        optiune.value = cheie;
+        optiune.textContent = oras.nume;
+        selectOras.appendChild(optiune);
+      }
+
+      async function incarcaVremea() {
+        const oras = orase[selectOras.value];
+        if (!oras) return;
+
+        btnActualizeaza.disabled = true;
+        stare.textContent = "Se încarcă...";
+        stare.classList.remove("eroare", "ascuns");
+        rezultat.classList.add("ascuns");
+
+        const parametri = new URLSearchParams({
+          latitude: oras.lat,
+          longitude: oras.lon,
+          current: "temperature_2m,weather_code,wind_speed_10m",
+        });
+
+        try {
+          const raspuns = await fetch(
+            `https://api.open-meteo.com/v1/forecast?${parametri}`,
+          );
+          if (!raspuns.ok) {
+            throw new Error(`HTTP ${raspuns.status}`);
+          }
+
+          const date = await raspuns.json();
+          const curent = date.current;
+
+          orasTitlu.textContent = oras.nume;
+          temperatura.textContent = `${Math.round(curent.temperature_2m)} °C`;
+          descriere.textContent =
+            descrieri[curent.weather_code] ?? "necunoscut";
+          vant.textContent = `Vânt: ${Math.round(curent.wind_speed_10m)} km/h`;
+
+          stare.classList.add("ascuns");
+          rezultat.classList.remove("ascuns");
+        } catch {
+          stare.textContent = "Nu am putut încărca vremea.";
+          stare.classList.add("eroare");
+        } finally {
+          btnActualizeaza.disabled = false;
+        }
+      }
+
+      selectOras.addEventListener("change", incarcaVremea);
+      btnActualizeaza.addEventListener("click", incarcaVremea);
+
+      incarcaVremea();
+    </script>
+  </body>
+</html>

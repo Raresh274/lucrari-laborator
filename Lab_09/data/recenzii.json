@@ -1,0 +1,13 @@
+[
+  { "produsId": 1, "nota": 5 },
+  { "produsId": 1, "nota": 4 },
+  { "produsId": 2, "nota": 5 },
+  { "produsId": 2, "nota": 5 },
+  { "produsId": 2, "nota": 4 },
+  { "produsId": 3, "nota": 3 },
+  { "produsId": 4, "nota": 4 },
+  { "produsId": 5, "nota": 5 },
+  { "produsId": 5, "nota": 5 },
+  { "produsId": 6, "nota": 5 },
+  { "produsId": 6, "nota": 4 }
+]

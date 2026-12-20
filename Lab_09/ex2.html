@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="ro">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Exercițiul 2 — Adăpostul, din JSON</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f8f3eb;
+        color: #3a2d24;
+        margin: 0;
+        padding: 32px;
+      }
+
+      .container {
+        max-width: 780px;
+      }
+
+      h1 {
+        color: #623f25;
+        margin: 0 0 20px;
+      }
+
+      .filtre {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+      }
+
+      .butoane-specie {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .btn-specie {
+        padding: 7px 16px;
+        border-radius: 999px;
+        border: 1px solid #51341f;
+        background-color: #ffffff;
+        color: #5f3d25;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease,
+          transform 0.1s ease;
+      }
+
+      .btn-specie:active {
+        transform: scale(0.97);
+      }
+
+      .btn-specie.activ {
+        background-color: #5f3e27;
+        color: #ffffff;
+      }
+
+      .cautare {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #685b4f;
+      }
+
+      #cauta {
+        padding: 7px 12px;
+        border: 1px solid #cdc6bd;
+        border-radius: 8px;
+        font-size: 14px;
+        background-color: #ffffff;
+        color: #3f3227;
+        outline: none;
+        width: 200px;
+      }
+
+      #cauta:focus {
+        border-color: #5c381f;
+      }
+
+      #stare {
+        margin: 0 0 12px;
+        font-size: 14px;
+        color: #63564b;
+      }
+
+      #stare.eroare {
+        color: #c9462c;
+        font-weight: 600;
+      }
+
+      #btn-reincearca {
+        padding: 8px 16px;
+        border-radius: 8px;
+        border: none;
+        background-color: #603e25;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-bottom: 16px;
+      }
+
+      #btn-reincearca:hover {
+        opacity: 0.9;
+      }
+
+      #lista-animale {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background-color: #ffffff;
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 6px 18px rgba(92, 58, 33, 0.07);
+      }
+
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 14px;
+      }
+
+      .avatar.caine {
+        background-color: #2e6db4;
+      }
+
+      .avatar.pisica {
+        background-color: #b5382a;
+      }
+
+      .avatar.iepure {
+        background-color: #2d864c;
+      }
+
+      .card h2 {
+        margin: 0 0 6px;
+        font-size: 18px;
+        color: #2e241d;
+      }
+
+      .detalii {
+        margin: 0 0 14px;
+        font-size: 14px;
+        color: #7a6f66;
+      }
+
+      .insigna {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .insigna.disponibil {
+        background-color: #ddf3e6;
+        color: #1f7a44;
+      }
+
+      .insigna.adoptat {
+        background-color: #ebe8e4;
+        color: #7c756f;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Exercițiul 2 — Adăpostul, din JSON</h1>
+
+      <div class="filtre">
+        <div class="butoane-specie">
+          <button class="btn-specie activ" type="button" data-specie="toate">
+            Toate
+          </button>
+          <button class="btn-specie" type="button" data-specie="caine">
+            Câini
+          </button>
+          <button class="btn-specie" type="button" data-specie="pisica">
+            Pisici
+          </button>
+          <button class="btn-specie" type="button" data-specie="iepure">
+            Iepuri
+          </button>
+        </div>
+
+        <label class="cautare" for="cauta">
+          Nume:
+          <input id="cauta" type="search" placeholder="caută după nume" />
+        </label>
+      </div>
+
+      <p id="stare">Se încarcă...</p>
+      <button id="btn-reincearca" type="button" hidden>Încearcă din nou</button>
+
+      <div id="lista-animale"></div>
+    </div>
+
+    <script>
+      const numeSpecie = {
+        caine: "Câine",
+        pisica: "Pisică",
+        iepure: "Iepure",
+      };
+
+      const listaAnimale = document.querySelector("#lista-animale");
+      const stare = document.querySelector("#stare");
+      const btnReincearca = document.querySelector("#btn-reincearca");
+      const butoaneSpecie = document.querySelectorAll(".btn-specie");
+      const campCautare = document.querySelector("#cauta");
+
+      let animale = [];
+      let specieAleasa = "toate";
+
+      function creeazaCard(animal) {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const avatar = document.createElement("div");
+        avatar.className = `avatar ${animal.specie}`;
+        avatar.textContent = animal.nume[0];
+
+        const titlu = document.createElement("h2");
+        titlu.textContent = animal.nume;
+
+        const detalii = document.createElement("p");
+        detalii.className = "detalii";
+        const etichetaVarsta = animal.varsta === 1 ? "an" : "ani";
+        detalii.textContent = `${numeSpecie[animal.specie]} · ${animal.varsta} ${etichetaVarsta}`;
+
+        const insigna = document.createElement("span");
+        insigna.className = `insigna ${animal.adoptat ? "adoptat" : "disponibil"}`;
+        insigna.textContent = animal.adoptat ? "Adoptat" : "Disponibil";
+
+        card.append(avatar, titlu, detalii, insigna);
+        return card;
+      }
+
+      function aplicaFiltrele() {
+        const textCautat = campCautare.value.trim().toLowerCase();
+
+        const filtrate = animale.filter((animal) => {
+          const potrivesteSpecia =
+            specieAleasa === "toate" || animal.specie === specieAleasa;
+          const potrivesteNumele = animal.nume
+            .toLowerCase()
+            .includes(textCautat);
+
+          return potrivesteSpecia && potrivesteNumele;
+        });
+
+        listaAnimale.innerHTML = "";
+        filtrate.forEach((animal) => {
+          listaAnimale.appendChild(creeazaCard(animal));
+        });
+
+        stare.classList.remove("eroare");
+        stare.textContent = `${filtrate.length} animale afișate`;
+      }
+
+      async function incarcaAnimale() {
+        stare.textContent = "Se încarcă...";
+        stare.classList.remove("eroare");
+        btnReincearca.hidden = true;
+        listaAnimale.innerHTML = "";
+
+        try {
+          const raspuns = await fetch("data/animale.json");
+          if (!raspuns.ok) {
+            throw new Error(`HTTP ${raspuns.status}`);
+          }
+
+          animale = await raspuns.json();
+          aplicaFiltrele();
+        } catch {
+          stare.textContent = "Nu am putut încărca lista de animale.";
+          stare.classList.add("eroare");
+          btnReincearca.hidden = false;
+        }
+      }
+
+      butoaneSpecie.forEach((buton) => {
+        buton.addEventListener("click", () => {
+          specieAleasa = buton.dataset.specie;
+          butoaneSpecie.forEach((b) => b.classList.remove("activ"));
+          buton.classList.add("activ");
+          if (animale.length > 0) {
+            aplicaFiltrele();
+          }
+        });
+      });
+
+      campCautare.addEventListener("input", () => {
+        if (animale.length > 0) {
+          aplicaFiltrele();
+        }
+      });
+
+      btnReincearca.addEventListener("click", incarcaAnimale);
+
+      incarcaAnimale();
+    </script>
+  </body>
+</html>

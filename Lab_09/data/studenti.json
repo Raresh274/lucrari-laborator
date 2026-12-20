@@ -1,0 +1,10 @@
+[
+  { "nume": "Ana Popescu", "grupa": "3101", "medie": 9.8 },
+  { "nume": "Mihai Ionescu", "grupa": "3101", "medie": 8.45 },
+  { "nume": "Elena Pop", "grupa": "3102", "medie": 9.55 },
+  { "nume": "Radu Marin", "grupa": "3102", "medie": 7.9 },
+  { "nume": "Ioana Dumitru", "grupa": "3103", "medie": 9.1 },
+  { "nume": "Andrei Stan", "grupa": "3103", "medie": 6.75 },
+  { "nume": "Maria Toma", "grupa": "3101", "medie": 9.95 },
+  { "nume": "Vlad Rusu", "grupa": "3102", "medie": 8.05 }
+]
